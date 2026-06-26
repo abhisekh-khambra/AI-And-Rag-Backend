@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: ai-chat-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: ai_chat_db
+      MYSQL_USER: ai_user
+      MYSQL_PASSWORD: ai_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - ai-chat-network
+
+  api:
+    build: .
+    container_name: ai-chat-api
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/ai_chat_db
+      SPRING_DATASOURCE_USERNAME: ai_user
+      SPRING_DATASOURCE_PASSWORD: ai_password
+      JWT_SECRET: your-secret-key-change-this-in-production-environment-very-important-must-be-long
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      GOOGLE_AI_API_KEY: ${GOOGLE_AI_API_KEY}
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mysql
+    networks:
+      - ai-chat-network
+
+volumes:
+  mysql_data:
+
+networks:
+  ai-chat-network:
+    driver: bridge
